@@ -132,7 +132,7 @@ def build_hero(framed: dict[str, Image.Image]) -> None:
     # back to front
     place("owner-branch-schedule", 1000, 30, 60)
     place("owner-order-prediction", 1000, 770, 120)
-    place("owner-sales-prediction-dark", 1100, 330, 380)
+    place("owner-sales-prediction", 1100, 330, 380)
     out = bg.convert("RGB")
     size = save_webp(out, HERO, 250, qualities=(85, 80, 75, 70, 65, 60))
     print(f"hero.webp  {size / 1024:.0f} KB")

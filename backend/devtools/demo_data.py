@@ -4,6 +4,7 @@ The development data is already synthetic, so this is a light pass:
   - the tenant was named after a real restaurant brand -> a fictional name
   - device push tokens (credentials, not display data) -> cleared
   - placeholder menu items left from manual testing -> real-looking dishes
+  - sales get a weekly rhythm (screenshot only; see WEEKLY_RHYTHM)
   - the history was recorded in early 2025 -> moved forward so it ends "now".
     Each series moves as one block, so relative order is kept: FIFO order of
     stock boxes, the shape of the sales history the forecasts learn from, and
@@ -46,6 +47,39 @@ def _bring_history_forward(con: sqlite3.Connection) -> None:
                 "WHERE last_scanned_at IS NOT NULL", (f"{orders:+d} days", now))
 
 
+# Busy Fri/Sat, quiet Mon/Tue (Mon..Sun), with alternating busier/quieter days on top.
+# The raw history is uniform 1-5 per line on every day, which gives the forecast nothing
+# to follow; this is a screenshot-only shaping of the synthetic sales.
+WEEKLY_RHYTHM = (0.8, 0.75, 0.85, 1.0, 1.3, 1.5, 1.15)
+
+
+def _give_sales_a_rhythm(con: sqlite3.Connection) -> None:
+    """Set each dish's daily total to (its average day) x rhythm, spread over that day's orders."""
+    rows = con.execute(
+        "SELECT i.id, i.menu_item_id, date(o.ordered_at) FROM order_orderitem i "
+        "JOIN order_order o ON o.id = i.order_id ORDER BY i.id").fetchall()
+    if not rows:
+        return
+    days: dict[tuple[int, str], list[int]] = {}
+    for item_id, menu_id, d in rows:
+        days.setdefault((menu_id, d), []).append(item_id)
+    totals = dict(((m, d), t) for m, d, t in con.execute(
+        "SELECT i.menu_item_id, date(o.ordered_at), sum(i.quantity) FROM order_orderitem i "
+        "JOIN order_order o ON o.id = i.order_id GROUP BY 1, 2"))
+    average: dict[int, float] = {}
+    for (m, _), t in totals.items():
+        average.setdefault(m, []).append(t)  # type: ignore[arg-type]
+    average = {m: sum(v) / len(v) for m, v in average.items()}  # type: ignore[assignment]
+    first = min(date.fromisoformat(d) for _, _, d in rows)
+    for (menu_id, d), item_ids in days.items():
+        day = date.fromisoformat(d)
+        factor = WEEKLY_RHYTHM[day.weekday()] * (1.15 if (day - first).days % 2 else 0.87)
+        target = max(len(item_ids), round(average[menu_id] * factor))
+        share, extra = divmod(target, len(item_ids))
+        for k, item_id in enumerate(item_ids):
+            con.execute("UPDATE order_orderitem SET quantity = ? WHERE id = ?", (share + (k < extra), item_id))
+
+
 def anonymise(db_path: Path, media_root: Path, keep_mobiles: list[str]) -> dict[str, str]:
     db_path = Path(db_path)
     if db_path.resolve() == (Path(__file__).resolve().parent.parent / "db.sqlite3").resolve():
@@ -57,6 +91,7 @@ def anonymise(db_path: Path, media_root: Path, keep_mobiles: list[str]) -> dict[
         for old, new in MENU_RENAMES.items():
             con.execute("UPDATE order_menuitem SET name = ? WHERE name = ?", (new, old))
         _bring_history_forward(con)
+        _give_sales_a_rhythm(con)
         con.commit()
     finally:
         con.close()
