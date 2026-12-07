@@ -1,0 +1,33 @@
+# ---- secrets & local config (each package also has its own .gitignore)
+.env
+.env.*
+!.env.example
+!.env.demo
+*.pem
+*.key
+fcm_config.json
+**/devtools/test_accounts.env
+**/devtools/.demo_accounts.json
+**/devtools/.test_backend.json
+**/devtools/.tenant_b.json
+.claude/settings.local.json
+
+# ---- data (never commit the database or user uploads)
+*.sqlite3
+*.sqlite3-*
+db.sqlite3*
+
+# ---- build output, caches, environments
+build/
+node_modules/
+dist/
+dist-ssr/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.log
+.DS_Store
+Thumbs.db

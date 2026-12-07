@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1374" viewBox="0 0 1200 1374" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">StockPilot architecture</title>
+<desc id="d">Clients (web app and AI assistants) reach the Django REST API directly or through the StockPilot MCP server, which calls the API as the signed-in user. The API uses dynamic RBAC and tenant scoping over a SQLite database, with optional Firebase Cloud Messaging and Google Gemini integrations.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#111827"/></linearGradient>
+<linearGradient id="mcp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#103a3d"/><stop offset="1" stop-color="#0c262c"/></linearGradient>
+<linearGradient id="rbac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33260c"/><stop offset="1" stop-color="#231b0d"/></linearGradient>
+<filter id="glow" x="-10%" y="-15%" width="120%" height="130%"><feGaussianBlur stdDeviation="14"/></filter>
+<marker id="ah-slate" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1.500000000000000 1.5L10.5 6L1.5 10.5z" fill="#94a3b8"/></marker>
+<marker id="ah-teal" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1.500000000000000 1.5L10.5 6L1.5 10.5z" fill="#5eead4"/></marker>
+<marker id="ah-amber" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1.500000000000000 1.5L10.5 6L1.5 10.5z" fill="#f59e0b"/></marker>
+<marker id="ah-orange" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1.500000000000000 1.5L10.5 6L1.5 10.5z" fill="#f97316"/></marker>
+</defs>
+<rect width="1200" height="1374" fill="url(#bg)"/>
+<text x="48" y="50" font-size="28" fill="#e6edf7" font-weight="700">StockPilot</text>
+<text x="48" y="76" font-size="16" fill="#b4c0d3">Multi-tenant restaurant inventory and workforce platform</text>
+<rect x="790" y="39" width="16" height="16" rx="4" fill="#14b8a6" />
+<text x="814" y="53" font-size="15" fill="#b4c0d3">MCP layer</text>
+<rect x="906" y="39" width="16" height="16" rx="4" fill="#f59e0b" />
+<text x="930" y="53" font-size="15" fill="#b4c0d3">Dynamic RBAC</text>
+<path d="M1050 47h30" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="1090" y="53" font-size="15" fill="#b4c0d3">optional</text>
+<rect x="24" y="96" width="1152" height="148" rx="16" fill="#ffffff" fill-opacity="0.028" stroke="#243049" stroke-width="1"/>
+<text x="48" y="123" font-size="15" fill="#8593ab" font-weight="700" letter-spacing="2.2">CLIENTS</text>
+<text x="340" y="123" font-size="15" fill="#8593ab" font-weight="700" letter-spacing="2.2">AI ASSISTANTS</text>
+<rect x="48" y="136" width="260" height="92" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(62 147) scale(0.9167)" fill="none" stroke="#f97316" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9.5h20"/><path d="M5.5 6.8h.1M8.5 6.8h.1"/></g>
+<text x="94" y="164" font-size="17" fill="#e6edf7" font-weight="600">StockPilot web app</text>
+<text x="64" y="188" font-size="15" fill="#b4c0d3">React + Vite · sidebar built</text>
+<text x="64" y="209" font-size="15" fill="#b4c0d3">from the permission matrix</text>
+<path d="M48 148v68" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+<rect x="340" y="136" width="260" height="92" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(354 147) scale(0.9167)" fill="none" stroke="#5eead4" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M7.5 10.5h.1M12 10.5h.1M16.5 10.5h.1"/></g>
+<text x="386" y="164" font-size="17" fill="#e6edf7" font-weight="600">Claude Desktop</text>
+<text x="356" y="188" font-size="15" fill="#b4c0d3">Runs locally</text>
+<text x="356" y="209" font-size="15" fill="#b4c0d3">stdio transport</text>
+<rect x="632" y="136" width="520" height="92" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(646 147) scale(0.9167)" fill="none" stroke="#5eead4" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></g>
+<text x="678" y="164" font-size="17" fill="#e6edf7" font-weight="600">ChatGPT · Claude connectors · Cursor</text>
+<text x="648" y="188" font-size="15" fill="#b4c0d3">Remote clients</text>
+<text x="648" y="209" font-size="15" fill="#b4c0d3">Streamable HTTP transport</text>
+<rect x="24" y="308" width="1152" height="436" rx="16" fill="#14b8a6" fill-opacity="0.05" stroke="#0f766e" stroke-width="1"/>
+<text x="48" y="335" font-size="15" fill="#5eead4" font-weight="700" letter-spacing="2.2">MCP LAYER</text>
+<rect x="228" y="324" width="924" height="404" rx="16" fill="#14b8a6" filter="url(#glow)" opacity="0.38"/>
+<rect x="228" y="324" width="924" height="404" rx="16" fill="url(#mcp)" stroke="#14b8a6" stroke-width="2" />
+<g transform="translate(246 340) scale(1.0833)" fill="none" stroke="#5eead4" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M19.00 12.00L22.20 12.00M16.95 16.95L19.21 19.21M12.00 19.00L12.00 22.20M7.05 16.95L4.79 19.21M5.00 12.00L1.80 12.00M7.05 7.05L4.79 4.79M12.00 5.00L12.00 1.80M16.95 7.05L19.21 4.79"/></g>
+<text x="282" y="361" font-size="22" fill="#e6edf7"><tspan font-weight="700" fill="#e6edf7">StockPilot MCP server</tspan><tspan dx="14" font-size="16" fill="#5eead4">Python · FastMCP</tspan></text>
+<rect x="956" y="339" width="178" height="28" rx="14" fill="#14b8a6" />
+<text x="1045" y="358" font-size="15" fill="#042f2e" font-weight="700" text-anchor="middle">added after launch</text>
+<rect x="246" y="382" width="320" height="90" rx="10" fill="#0a1d24" stroke="#1f6f6b" stroke-width="1.2" />
+<g transform="translate(260 393) scale(0.9167)" fill="none" stroke="#5eead4" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 9.5l3 2.5-3 2.5M12 15h5.5"/></g>
+<text x="292" y="410" font-size="17" fill="#e6edf7" font-weight="600">Local stdio mode</text>
+<text x="262" y="434" font-size="15" fill="#b4c0d3"><tspan font-family="Cascadia Mono, Consolas, SFMono-Regular, Menlo, monospace" fill="#5eead4">login</tspan> tool opens a loopback</text>
+<text x="262" y="455" font-size="15" fill="#b4c0d3">sign-in page</text>
+<rect x="582" y="382" width="552" height="90" rx="10" fill="#0a1d24" stroke="#1f6f6b" stroke-width="1.2" />
+<g transform="translate(596 393) scale(0.9167)" fill="none" stroke="#5eead4" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>
+<text x="628" y="410" font-size="17" fill="#e6edf7" font-weight="600">OAuth 2.1 authorization server</text>
+<text x="598" y="434" font-size="15" fill="#b4c0d3">Dynamic client registration · PKCE S256 · revocation</text>
+<text x="598" y="455" font-size="15" fill="#b4c0d3">Refresh-token rotation · browser sign-in page</text>
+<rect x="246" y="484" width="888" height="112" rx="10" fill="#0a1d24" stroke="#1f6f6b" stroke-width="1.2" />
+<g transform="translate(260 495) scale(0.9167)" fill="none" stroke="#5eead4" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 5-9.5 5-9.5-5z"/><path d="M2.5 12.5l9.5 5 9.5-5"/><path d="M2.5 16.5l9.5 5 9.5-5"/></g>
+<text x="292" y="512" font-size="17" fill="#e6edf7" font-weight="600">Middleware</text>
+<text x="262" y="542" font-size="15" fill="#e6edf7" font-weight="600">Identity</text>
+<text x="262" y="563" font-size="15" fill="#b4c0d3">re-applies tool filtering on stdio</text>
+<path d="M542 528V582" stroke="#1f6f6b" stroke-width="1"/>
+<text x="558" y="542" font-size="15" fill="#e6edf7" font-weight="600">Audit log</text>
+<text x="558" y="563" font-size="15" fill="#b4c0d3">no personal data</text>
+<path d="M838 528V582" stroke="#1f6f6b" stroke-width="1"/>
+<text x="854" y="542" font-size="15" fill="#e6edf7" font-weight="600">PermissionWatch</text>
+<text x="854" y="563" font-size="15" fill="#b4c0d3">sends <tspan font-family="Cascadia Mono, Consolas, SFMono-Regular, Menlo, monospace" fill="#5eead4">tools/list_changed</tspan></text>
+<text x="854" y="583" font-size="15" fill="#b4c0d3">when a role changes</text>
+<rect x="246" y="608" width="320" height="104" rx="10" fill="#0a1d24" stroke="#1f6f6b" stroke-width="1.2" />
+<g transform="translate(260 619) scale(0.9167)" fill="none" stroke="#5eead4" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="11" width="15" height="10.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M12 15v2.5"/></g>
+<text x="292" y="636" font-size="17" fill="#e6edf7" font-weight="600">Token store · SQLite</text>
+<text x="262" y="660" font-size="15" fill="#b4c0d3">Tokens stored as SHA-256 hashes</text>
+<text x="262" y="681" font-size="15" fill="#b4c0d3">User's API token Fernet-encrypted</text>
+<rect x="582" y="608" width="552" height="104" rx="10" fill="#0d2a2f" stroke="#14b8a6" stroke-width="1.8" />
+<g transform="translate(596 619) scale(0.9167)" fill="none" stroke="#5eead4" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></g>
+<text x="628" y="636" font-size="17" fill="#e6edf7" font-weight="700">68 tools · 7 domains</text>
+<text x="598" y="660" font-size="15" fill="#b4c0d3">Filtered per user by their <tspan font-weight="700" fill="#5eead4">LIVE</tspan> permission matrix</text>
+<rect x="598" y="672" width="206" height="28" rx="8" fill="#2a2110" stroke="#f59e0b" stroke-width="1.2" />
+<text x="701" y="691" font-size="15" fill="#fbbf24" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, Menlo, monospace">can(feature, action)</text>
+<text x="48" y="496" font-size="15" fill="#8593ab">Web app calls</text>
+<text x="48" y="517" font-size="15" fill="#8593ab">the API directly;</text>
+<text x="48" y="538" font-size="15" fill="#8593ab">AI assistants</text>
+<text x="48" y="559" font-size="15" fill="#8593ab">use MCP</text>
+<rect x="24" y="812" width="1152" height="332" rx="16" fill="#ffffff" fill-opacity="0.028" stroke="#243049" stroke-width="1"/>
+<text x="48" y="839" font-size="15" fill="#8593ab" font-weight="700" letter-spacing="2.2">API</text>
+<g transform="translate(100 822) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><path d="M7 7h.1M7 17h.1M11 7h6M11 17h6"/></g>
+<text x="132" y="840" font-size="19" fill="#e6edf7"><tspan font-weight="700" fill="#e6edf7">Django REST API</tspan><tspan dx="12" font-size="15" fill="#b4c0d3">Django 5 + DRF</tspan></text>
+<rect x="48" y="864" width="340" height="110" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(62 875) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.2 2.2"/></g>
+<text x="94" y="892" font-size="17" fill="#e6edf7" font-weight="600">Custom JWT auth</text>
+<text x="64" y="916" font-size="15" fill="#b4c0d3">exp / iat claims</text>
+<text x="64" y="937" font-size="15" fill="#b4c0d3">Password fingerprint: a password</text>
+<text x="64" y="958" font-size="15" fill="#b4c0d3">change revokes sessions</text>
+<rect x="404" y="864" width="340" height="110" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(418 875) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21.5V6l8-3.5v19"/><path d="M12 9l8 2.5v10"/><path d="M2 21.5h20"/><path d="M7.5 9.5v.1M7.5 13.5v.1M7.5 17.5v.1M16 14.5v.1M16 18v.1"/></g>
+<text x="450" y="892" font-size="17" fill="#e6edf7" font-weight="600">Tenant scoping</text>
+<text x="420" y="916" font-size="15" fill="#b4c0d3">Restaurant → Branch</text>
+<text x="420" y="937" font-size="15" fill="#b4c0d3">Owners choose a branch,</text>
+<text x="420" y="958" font-size="15" fill="#b4c0d3">employees are pinned to theirs</text>
+<rect x="760" y="864" width="392" height="110" rx="10" fill="url(#rbac)" stroke="#f59e0b" stroke-width="1.8" />
+<g transform="translate(774 875) scale(0.9167)" fill="none" stroke="#f59e0b" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>
+<text x="806" y="892" font-size="17" fill="#fbbf24" font-weight="600">Dynamic RBAC</text>
+<text x="776" y="916" font-size="15" fill="#e9dcc0">Role → Permission(feature, action)</text>
+<text x="776" y="937" font-size="15" fill="#e9dcc0">HTTP method → CRUD action</text>
+<text x="776" y="958" font-size="15" fill="#e9dcc0">Owners have a full matrix</text>
+<text x="48" y="1004" font-size="15" fill="#8593ab" font-weight="700" letter-spacing="2.2">DOMAIN MODULES</text>
+<rect x="48" y="1016" width="215" height="110" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(62 1027) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l9-5 9 5v9l-9 5-9-5z"/><path d="M3 7.5l9 5 9-5M12 12.5v9"/></g>
+<text x="94" y="1044" font-size="17" fill="#e6edf7" font-weight="600">Inventory</text>
+<text x="64" y="1068" font-size="15" fill="#b4c0d3">QR-labelled stock boxes</text>
+<text x="64" y="1089" font-size="15" fill="#b4c0d3">Stages · FIFO</text>
+<rect x="275" y="1016" width="262" height="110" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(289 1027) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 2.5v4.500000000000000M16 2.5v4.5"/><path d="M8 14.5h.1M12 14.5h.1M16 14.5h.1"/></g>
+<text x="321" y="1044" font-size="17" fill="#e6edf7" font-weight="600">Scheduling</text>
+<text x="291" y="1068" font-size="15" fill="#b4c0d3">Automatic roster builder:</text>
+<text x="291" y="1089" font-size="15" fill="#b4c0d3">availability, 3-day fatigue rule,</text>
+<text x="291" y="1110" font-size="15" fill="#b4c0d3">fair hours, overtime pay</text>
+<rect x="549" y="1016" width="225" height="110" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(563 1027) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5V21h16V10.5"/><path d="M2.5 10.500000000000000l2-7h15l2 7z"/><path d="M9.5 21v-6h5v6"/></g>
+<text x="595" y="1044" font-size="17" fill="#e6edf7" font-weight="600">Restaurant</text>
+<text x="565" y="1068" font-size="15" fill="#b4c0d3">Branches · shifts</text>
+<text x="565" y="1089" font-size="15" fill="#b4c0d3">Machines + temperature</text>
+<text x="565" y="1110" font-size="15" fill="#b4c0d3">alerts · pay rates</text>
+<rect x="786" y="1016" width="230" height="110" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(800 1027) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/></g>
+<text x="832" y="1044" font-size="17" fill="#e6edf7" font-weight="600">Orders</text>
+<text x="802" y="1068" font-size="15" fill="#b4c0d3">Menu · FIFO stock</text>
+<text x="802" y="1089" font-size="15" fill="#b4c0d3">deduction · ARIMA sales</text>
+<text x="802" y="1110" font-size="15" fill="#b4c0d3">and purchase forecasts</text>
+<rect x="1028" y="1016" width="124" height="110" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(1042 1027) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20.5c0-3.600000000000000 2.900000000000000-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17.5 14.5c2.5 0 4.2 1.800000000000000 4.2 4.5"/></g>
+<text x="1074" y="1044" font-size="17" fill="#e6edf7" font-weight="600">Users</text>
+<text x="1044" y="1068" font-size="15" fill="#b4c0d3">Accounts</text>
+<text x="1044" y="1089" font-size="15" fill="#b4c0d3">and roles</text>
+<rect x="24" y="1208" width="1152" height="138" rx="16" fill="#ffffff" fill-opacity="0.028" stroke="#243049" stroke-width="1"/>
+<text x="48" y="1235" font-size="15" fill="#8593ab" font-weight="700" letter-spacing="2.2">DATA AND SERVICES</text>
+<rect x="48" y="1248" width="408" height="82" rx="10" fill="#172135" stroke="#2e3d5a" stroke-width="1.2" />
+<g transform="translate(64 1262) scale(1.0833)" fill="none" stroke="#94a3b8" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<text x="102" y="1282" font-size="17" fill="#e6edf7" font-weight="600">SQLite database</text>
+<text x="102" y="1305" font-size="15" fill="#b4c0d3">Django ORM</text>
+<path d="M270 1262V1316" stroke="#2e3d5a" stroke-width="1"/>
+<g transform="translate(286 1262) scale(1.0833)" fill="none" stroke="#94a3b8" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5a2 2 0 0 1 2-2h4.5l2.5 3h8a2 2 0 0 1 2 2v8.500000000000000a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/></g>
+<text x="324" y="1282" font-size="17" fill="#e6edf7" font-weight="600">Media storage</text>
+<text x="324" y="1305" font-size="15" fill="#b4c0d3">Uploaded files</text>
+<rect x="488" y="1248" width="324" height="82" rx="10" fill="#131c2e" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5" />
+<g transform="translate(502 1259) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21.5a2.2 2.2 0 0 0 4 0"/></g>
+<text x="534" y="1276" font-size="17" fill="#e6edf7" font-weight="600">Firebase Cloud Messaging</text>
+<text x="504" y="1300" font-size="15" fill="#b4c0d3">Optional · fails with an honest 503</text>
+<rect x="828" y="1248" width="324" height="82" rx="10" fill="#131c2e" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5" />
+<g transform="translate(842 1259) scale(0.9167)" fill="none" stroke="#94a3b8" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l2.1 6.4L19.5 11.5l-6.4 2.1L11 20l-2.1-6.4L2.5 11.5l6.4-2.1z"/><path d="M19.5 2.5v4M17.5 4.5h4"/></g>
+<text x="874" y="1276" font-size="17" fill="#e6edf7" font-weight="600">Google Gemini</text>
+<text x="844" y="1300" font-size="15" fill="#b4c0d3">Optional · fails with an honest 503</text>
+<path d="M178 228V810" fill="none" stroke="#f97316" stroke-width="2" marker-end="url(#ah-orange)"/>
+<rect x="124.5" y="264" width="107" height="28" rx="14" fill="#0b1220" stroke="#f97316" stroke-width="1.2" />
+<text x="178" y="283" font-size="15" fill="#e6edf7" font-weight="500" text-anchor="middle">JWT · REST</text>
+<path d="M470 228V322" fill="none" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal)"/>
+<rect x="436.0" y="264" width="68" height="28" rx="14" fill="#0b1220" stroke="#5eead4" stroke-width="1.2" />
+<text x="470" y="283" font-size="15" fill="#e6edf7" font-weight="500" text-anchor="middle">stdio</text>
+<path d="M892 228V322" fill="none" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal)"/>
+<rect x="773.5" y="264" width="237" height="28" rx="14" fill="#0b1220" stroke="#5eead4" stroke-width="1.2" />
+<text x="892" y="283" font-size="15" fill="#e6edf7" font-weight="500" text-anchor="middle">Streamable HTTP · OAuth 2.1</text>
+<path d="M406 728V810" fill="none" stroke="#5eead4" stroke-width="2" marker-end="url(#ah-teal)"/>
+<rect x="291.0" y="756" width="230" height="28" rx="14" fill="#0b1220" stroke="#5eead4" stroke-width="1.2" />
+<text x="406" y="775" font-size="15" fill="#e6edf7" font-weight="500" text-anchor="middle">as the user · Bearer token</text>
+<path d="M900 812V730" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah-amber)"/>
+<rect x="773.5" y="756" width="253" height="28" rx="14" fill="#0b1220" stroke="#f59e0b" stroke-width="1.2" />
+<text x="900" y="775" font-size="15" fill="#fbbf24" font-weight="500" text-anchor="middle">permission matrix → tool list</text>
+<path d="M270 1144V1246" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ah-slate)"/>
+<rect x="213.0" y="1162" width="114" height="28" rx="14" fill="#0b1220" stroke="#94a3b8" stroke-width="1.2" />
+<text x="270" y="1181" font-size="15" fill="#e6edf7" font-weight="500" text-anchor="middle">ORM · files</text>
+<path d="M650 1144V1246" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ah-slate)"/>
+<rect x="593.0" y="1162" width="114" height="28" rx="14" fill="#0b1220" stroke="#94a3b8" stroke-width="1.2" />
+<text x="650" y="1181" font-size="15" fill="#e6edf7" font-weight="500" text-anchor="middle">push alerts</text>
+<path d="M990 1144V1246" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ah-slate)"/>
+<rect x="913.5" y="1162" width="153" height="28" rx="14" fill="#0b1220" stroke="#94a3b8" stroke-width="1.2" />
+<text x="990" y="1181" font-size="15" fill="#e6edf7" font-weight="500" text-anchor="middle">in-app assistant</text>
+</svg>

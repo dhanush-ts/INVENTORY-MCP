@@ -1,0 +1,24 @@
+# secrets
+.env
+fcm_config.json
+*.pem
+
+# local data: never published
+db.sqlite3
+db.sqlite3-journal
+media/**
+!media/**/
+!media/**/default.png
+
+# dev/test artefacts
+devtools/test_accounts.env
+devtools/.demo_accounts.json
+devtools/.tenant_b.json
+devtools/.ai_down
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+scripts/
+devtools/.test_backend.json

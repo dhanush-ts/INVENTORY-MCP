@@ -1,0 +1,34 @@
+[project]
+name = "stockpilot-mcp"
+version = "0.1.0"
+description = "MCP server (FastMCP + OAuth 2.1) that lets any AI assistant use StockPilot as the signed-in user"
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp==4.2.7",
+    "mcp==2.3.0",
+    "httpx>=0.29.0",
+    "pydantic-settings>=2.16.4",
+    "cryptography>=44",
+]
+
+[project.scripts]
+stockpilot-mcp = "stockpilot_mcp.__main__:main"
+stockpilot-mcp-stdio = "stockpilot_mcp.__main__:main_stdio"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stockpilot_mcp"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

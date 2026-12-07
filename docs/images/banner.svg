@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="StockPilot: restaurant operations with dynamic RBAC and an AI-ready MCP layer">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#14b8a6" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#1f2937" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="260" rx="22" fill="url(#bg)"/>
+  <rect width="1200" height="260" rx="22" fill="url(#grid)" opacity="0.55"/>
+  <rect width="1200" height="260" rx="22" fill="url(#glow)"/>
+
+  <!-- mark: a stacked stock box with a pilot's heading line -->
+  <g transform="translate(70 70)">
+    <rect width="120" height="120" rx="28" fill="url(#mark)"/>
+    <path d="M30 52 L60 37 L90 52 L60 67 Z" fill="#ecfeff"/>
+    <path d="M30 52 V80 L60 95 V67 Z" fill="#99f6e4"/>
+    <path d="M90 52 V80 L60 95 V67 Z" fill="#5eead4"/>
+    <circle cx="96" cy="28" r="9" fill="#f59e0b"/>
+  </g>
+
+  <text x="222" y="128" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#f8fafc">StockPilot</text>
+  <text x="224" y="170" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="24" fill="#cbd5e1">Multi-tenant restaurant inventory &amp; workforce platform</text>
+
+  <g font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="17" font-weight="600">
+    <rect x="224" y="192" width="148" height="34" rx="17" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-opacity="0.6"/>
+    <text x="298" y="215" text-anchor="middle" fill="#fcd34d">Dynamic RBAC</text>
+    <rect x="384" y="192" width="176" height="34" rx="17" fill="#14b8a6" fill-opacity="0.14" stroke="#14b8a6" stroke-opacity="0.6"/>
+    <text x="472" y="215" text-anchor="middle" fill="#5eead4">AI-ready MCP layer</text>
+    <rect x="572" y="192" width="168" height="34" rx="17" fill="#f97316" fill-opacity="0.14" stroke="#f97316" stroke-opacity="0.6"/>
+    <text x="656" y="215" text-anchor="middle" fill="#fdba74">Auto-scheduling</text>
+    <rect x="752" y="192" width="150" height="34" rx="17" fill="#64748b" fill-opacity="0.18" stroke="#94a3b8" stroke-opacity="0.5"/>
+    <text x="827" y="215" text-anchor="middle" fill="#e2e8f0">FIFO inventory</text>
+  </g>
+
+  <!-- right: three tiny "role" cards hinting at per-role tool sets -->
+  <g font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+    <g transform="translate(960 48)">
+      <rect width="190" height="46" rx="12" fill="#0f172a" stroke="#334155"/>
+      <circle cx="24" cy="23" r="8" fill="#f59e0b"/>
+      <text x="42" y="29" font-size="16" fill="#e2e8f0">Owner · 58 tools</text>
+    </g>
+    <g transform="translate(980 106)">
+      <rect width="190" height="46" rx="12" fill="#0f172a" stroke="#334155"/>
+      <circle cx="24" cy="23" r="8" fill="#14b8a6"/>
+      <text x="42" y="29" font-size="16" fill="#e2e8f0">Cashier · 31 tools</text>
+    </g>
+    <g transform="translate(960 164)">
+      <rect width="190" height="46" rx="12" fill="#0f172a" stroke="#334155"/>
+      <circle cx="24" cy="23" r="8" fill="#f97316"/>
+      <text x="42" y="29" font-size="16" fill="#e2e8f0">Cook · 26 tools</text>
+    </g>
+  </g>
+</svg>
