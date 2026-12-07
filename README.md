@@ -35,10 +35,10 @@ restaurant is a tenant, and every branch has its own stock, staff and machines.
   last two weeks, and estimates labour cost with weekly overtime. It all happens in
   one transaction. Staff swap shifts through cancellation requests and open shifts
   that colleagues can claim.
-- **Dynamic RBAC.** Roles are data, not code. A role is a set of
-  `Permission(feature, action)` rows, and each HTTP method maps to a CRUD action.
-  The **same matrix** drives the API's checks, the web app's menus and, since the MCP
-  layer, the AI's tool list. Change a role, and all three follow.
+- **Dynamic RBAC.** Roles are data, not code. Create as many roles as you want and
+  as many permissions as you want: a role is a set of `Permission(feature, action)` rows,
+  and each HTTP method maps to a CRUD action. The **same matrix** drives the API's checks,
+  the web app's menus and, since the MCP layer, the AI's tool list. Change a role, and all three follow.
 - **Forecasts.** ARIMA models turn order history into per-dish sales forecasts and a
   purchase order of raw-material packs, net of what's already in stock.
 - **Kitchen machines.** Three temperature readings a day. Out-of-range values send a
@@ -50,7 +50,7 @@ restaurant is a tenant, and every branch has its own stock, staff and machines.
 
 <p align="center">
   <img src="docs/images/rbac-matrix.svg" alt="Permission matrix: five roles by 25 features, each cell showing create, read, update and delete, with pages and AI tools per role" width="100%">
-  <br><sub><b>Dynamic RBAC</b>, drawn from the real permission data. Every square is one database row: switch any of the 100 per role on or off and the API, the sidebar and the AI's tools change together, with no deploy.</sub>
+  <br><sub><b>Dynamic RBAC</b>, drawn from the real permission data: unlimited roles, any permissions. Every square is one database row; switch it and the API, the sidebar and the AI's tools change together, with no deploy.</sub>
 </p>
 
 ## Architecture

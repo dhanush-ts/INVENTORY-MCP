@@ -112,11 +112,10 @@ def build(matrix: dict[str, set[tuple[int, int]]]) -> str:
     # heading
     out.append(text(40, 52, "DYNAMIC RBAC", 13, "#fbbf24", 700, extra=' letter-spacing="2"'))
     out.append(text(40, 86, "Permissions are data, not code", 28, TEXT, 700))
-    rules = sum(len(f) for _, f in GROUPS) * 4
-    out.append(text(40, 114, f"Every role is a set of Permission(feature, action) rows: {len(cols)} features × 4 actions "
-                    f"= {rules} switches per role, edited live with no deploy.", 14.5, MUTED))
-    out.append(text(40, 136, "One matrix drives all three: the API's checks, the web app's sidebar and the AI's tool list.",
-                    14.5, MUTED))
+    out.append(text(40, 114, "Create as many roles as you want, and as many permissions as you want. A role is just a set of "
+                    "Permission(feature, action) rows,", 14.5, MUTED))
+    out.append(text(40, 136, "edited live with no deploy. One matrix drives the API's checks, the web app's sidebar and the "
+                    "AI's tool list. Shown: the demo's five roles.", 14.5, MUTED))
 
     # legend
     lx = W - 300

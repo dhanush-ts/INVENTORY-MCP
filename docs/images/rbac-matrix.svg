@@ -5,8 +5,8 @@
 <rect width="1360" height="736" rx="18" fill="url(#bg)"/>
 <text x="40.0" y="52.0" font-size="13" fill="#fbbf24" font-weight="700" text-anchor="start" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" letter-spacing="2">DYNAMIC RBAC</text>
 <text x="40.0" y="86.0" font-size="28" fill="#e6edf7" font-weight="700" text-anchor="start" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif">Permissions are data, not code</text>
-<text x="40.0" y="114.0" font-size="14.5" fill="#b4c0d3" font-weight="400" text-anchor="start" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif">Every role is a set of Permission(feature, action) rows: 25 features × 4 actions = 100 switches per role, edited live with no deploy.</text>
-<text x="40.0" y="136.0" font-size="14.5" fill="#b4c0d3" font-weight="400" text-anchor="start" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif">One matrix drives all three: the API's checks, the web app's sidebar and the AI's tool list.</text>
+<text x="40.0" y="114.0" font-size="14.5" fill="#b4c0d3" font-weight="400" text-anchor="start" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif">Create as many roles as you want, and as many permissions as you want. A role is just a set of Permission(feature, action) rows,</text>
+<text x="40.0" y="136.0" font-size="14.5" fill="#b4c0d3" font-weight="400" text-anchor="start" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif">edited live with no deploy. One matrix drives the API's checks, the web app's sidebar and the AI's tool list. Shown: the demo's five roles.</text>
 <rect x="1060" y="40" width="10" height="10" rx="2" fill="#94a3b8"/>
 <rect x="1075" y="40" width="10" height="10" rx="2" fill="#94a3b8"/>
 <rect x="1090" y="40" width="10" height="10" rx="2" fill="#94a3b8"/>
