@@ -1,14 +1,15 @@
-"""Edit the raw screen footage into the three looping README product videos.
+"""Edit the raw screen footage into the four looping README product videos.
 
 Regenerate everything (run from the repo root, demo stack up, see capture_dnd.py):
 
     py -3.11 docs/tools/capture_dnd.py   build/dnd       # drag-and-drop frames + frames.json
     py -3.11 docs/tools/capture_story.py build/story     # RBAC + scheduler frames + story.json
+    py -3.11 docs/tools/capture_admin_rbac.py            # role admin frames + admin_rbac.json (build/admin_rbac)
 
     uv venv build/.venv-video --python 3.11
     uv pip install --python build/.venv-video pillow numpy imageio imageio-ffmpeg
-    build/.venv-video/Scripts/python docs/tools/edit_videos.py            # all three
-    build/.venv-video/Scripts/python docs/tools/edit_videos.py rbac       # just one (dnd | rbac | schedule)
+    build/.venv-video/Scripts/python docs/tools/edit_videos.py            # all four
+    build/.venv-video/Scripts/python docs/tools/edit_videos.py rbac       # just one (dnd | rbac | schedule | roles)
     build/.venv-video/Scripts/python docs/tools/edit_videos.py rbac --no-mp4   # fast draft: 1x master, no MP4
 
 Outputs
@@ -33,7 +34,7 @@ import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-DND, STORY = ROOT / "build" / "dnd", ROOT / "build" / "story"
+DND, STORY, ADMIN = ROOT / "build" / "dnd", ROOT / "build" / "story", ROOT / "build" / "admin_rbac"
 OUT_IMG, OUT_VID = ROOT / "docs" / "images", ROOT / "build" / "videos"
 FONT_DIR = Path("C:/Windows/Fonts")
 
@@ -402,17 +403,22 @@ class Stage:
             draw_segs(d, x, yc + px(16), ssegs, font(size, "r"), a)
 
     def _counter(self, im, d, c, right, yc):
-        """'AI tools 26 -> 27 + list_menu' widget at the right end of the caption strip."""
+        """'AI tools 26 -> 27 + list_menu' widget at the right end of the caption strip.
+
+        Optional keys: label, color, hi (colour of the new number), chip_w (widest chip text, to keep the width fixed).
+        """
         fn, fl, fm = font(31, "b"), font(13, "b"), font(15, "m")
+        label, col = c.get("label", "AI TOOLS"), c.get("color", TEAL)
         chip_w = d.textlength(c["chip"], font=fm) + px(22)
+        room = max(chip_w, d.textlength(c.get("chip_w", ""), font=fm) + px(22))
         num_w = d.textlength("88", font=fn)
         x1 = right
-        x0 = x1 - chip_w - px(12) - num_w - px(12) - d.textlength("AI TOOLS", font=fl) - px(30)
-        d.rounded_rectangle((x0, yc - px(25), x1, yc + px(25)), radius=px(12), fill=mix(BG1, TEAL, 0.10),
-                            outline=mix(BG1, TEAL, 0.35 + 0.65 * c.get("flash", 0)), width=px(1.5))
+        x0 = x1 - room - px(12) - num_w - px(12) - d.textlength(label, font=fl) - px(30)
+        d.rounded_rectangle((x0, yc - px(25), x1, yc + px(25)), radius=px(12), fill=mix(BG1, col, 0.10),
+                            outline=mix(BG1, col, 0.35 + 0.65 * c.get("flash", 0)), width=px(1.5))
         x = x0 + px(14)
-        d.text((x, yc), "AI TOOLS", font=fl, fill=mix(BG1, TEAL, 0.85), anchor="lm")
-        x += d.textlength("AI TOOLS", font=fl) + px(12)
+        d.text((x, yc), label, font=fl, fill=mix(BG1, col, 0.85), anchor="lm")
+        x += d.textlength(label, font=fl) + px(12)
         t = ease(c.get("t", 0))
         num = Image.new("RGBA", (int(num_w) + 4, px(44)), (0, 0, 0, 0))
         nd = ImageDraw.Draw(num)
@@ -421,15 +427,15 @@ class Stage:
             nd.text((num.width / 2, hh - t * px(34)), str(c["a"]), font=fn, fill=WHITE + (int(255 * (1 - t)),), anchor="mm")
         if t > 0:
             nd.text((num.width / 2, hh + (1 - t) * px(34)), str(c["b"]), font=fn,
-                    fill=mix(WHITE, (94, 234, 212), 1.0) + (int(255 * t),), anchor="mm")
+                    fill=c.get("hi", (94, 234, 212)) + (int(255 * t),), anchor="mm")
         comp_rgb(im, num, int(x), int(yc - hh - px(2)))
         x += num_w + px(12)
         ca = c.get("chip_a", 0)
         if ca > 0:
             d2 = ImageDraw.Draw(im)
-            bgc = mix(BG1, TEAL, 0.10)
-            d2.rounded_rectangle((x, yc - px(15), x + chip_w, yc + px(15)), radius=px(8), fill=mix(bgc, TEAL, ca))
-            d2.text((x + chip_w / 2, yc), c["chip"], font=fm, fill=mix(TEAL, INK, ca), anchor="mm")
+            bgc = mix(BG1, col, 0.10)
+            d2.rounded_rectangle((x, yc - px(15), x + chip_w, yc + px(15)), radius=px(8), fill=mix(bgc, col, ca))
+            d2.text((x + chip_w / 2, yc), c["chip"], font=fm, fill=mix(col, INK, ca), anchor="mm")
         return x0 - px(16)
 
 
@@ -745,6 +751,21 @@ PAGE_WORDS = {"Current", "Stages", "Availability", "Shifts", "Branch", "My", "Al
 GROUP_TITLES = {"Inventory", "Scheduling", "Machines", "Prediction", "Order"}
 
 
+def title_pills(names, active):
+    """Pills at the right of the title row; the active one is filled."""
+    def top(d):
+        f, x = font(13, "sb"), px(WIN_X + WIN_W)
+        for i in reversed(range(len(names))):
+            w_ = d.textlength(names[i], font=f) + px(22)
+            on = i == active
+            d.rounded_rectangle((x - w_, px(17), x, px(43)), radius=px(13),
+                                fill=AMBER if on else mix(BG0, AMBER, 0.10),
+                                outline=AMBER if on else mix(BG0, AMBER, 0.38), width=px(1.2))
+            d.text((x - w_ / 2, px(29.5)), names[i], font=f, fill=INK if on else (203, 213, 225), anchor="mm")
+            x -= w_ + px(7)
+    return top
+
+
 def video_rbac(mp4=True):
     story = json.loads((STORY / "story.json").read_text())
     roles, change = story["rbac"], story["rbac_change"]
@@ -753,19 +774,7 @@ def video_rbac(mp4=True):
     emit = Sink("dynamic-rbac", mp4)
     WIDE, SIDE, MENU = (0, 0, 1080), (0, 42, 760), (0, 0, 1160)
     names = [r["role"].capitalize() for r in roles]
-
-    def pills(active):
-        def top(d):
-            f, x = font(13, "sb"), px(WIN_X + WIN_W)
-            for i in reversed(range(len(names))):
-                w_ = d.textlength(names[i], font=f) + px(22)
-                on = i == active
-                d.rounded_rectangle((x - w_, px(17), x, px(43)), radius=px(13),
-                                    fill=AMBER if on else mix(BG0, AMBER, 0.10),
-                                    outline=AMBER if on else mix(BG0, AMBER, 0.38), width=px(1.2))
-                d.text((x - w_ / 2, px(29.5)), names[i], font=f, fill=INK if on else (203, 213, 225), anchor="mm")
-                x -= w_ + px(7)
-        return top
+    pills = lambda active: title_pills(names, active)
 
     first = intro(st, emit, src(roles[0]), WIDE, {
         "kicker": "DYNAMIC RBAC", "title": ["One app, five roles:", "permissions are data, not code"], "size": 42},
@@ -933,7 +942,215 @@ def video_schedule(mp4=True):
     return emit.finish()
 
 
-VIDEOS = {"dnd": video_dnd, "rbac": video_rbac, "schedule": video_schedule}
+# ----------------------------------------------------------------------------- 4. roles in the admin
+
+def video_roles(mp4=True):
+    steps = json.loads((ADMIN / "admin_rbac.json").read_text())["steps"]
+    img = lambda i: load(ADMIN / steps[i]["file"])
+    st = Stage("Roles in the admin", AMBER)
+    emit = Sink("roles-admin", mp4)
+    pills = lambda active: title_pills(["Create a role", "Change a role", "The Cook's app"], active)
+    LIST, ADD, PICK = (40, 0, 820), (610, 0, 820), (46, 104, 940)
+    TOP, PICK2, SIDE, MENU = (36, 52, 820), (46, 112, 940), (0, 42, 760), (0, 0, 1160)
+    YEL, MINT = (252, 211, 77), (74, 222, 128)
+    hl = lambda i: steps[i]["highlight"]
+    at = lambda i: steps[i]["mouse"]
+    low = lambda b: (b["x"] + b["width"] - 13, b["y"] + b["height"] * 0.72)      # click point that keeps the label readable
+
+    def fit(b, cam, m=14):
+        """A footage box, cut to what the camera shows (the admin tables and panes are wider than the zoom)."""
+        return box(b["x"], b["y"], min(b["x"] + b["width"], cam[0] + cam[2] - m) - b["x"], b["height"])
+
+    def mark(c, b, a=1.0, col=AMBER, p=3.0):
+        c.glow(b, col, a=a, width=2.5, pad=p, radius=7, blur=6)
+
+    def glide(i, cam, a, b, n, cap, top, extra=None):
+        """The cursor travels a -> b over frame i."""
+        for k in range(1, n + 1):
+            t = ease(k / n)
+            x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            emit(st.frame(img(i), cam, cap=cap, top=top, draw=lambda c: (extra and extra(c, k / n), c.cursor(x, y))), 2)
+
+    def click(i, cam, p, cap, top, extra=None, n=4):
+        for k in range(n):
+            emit(st.frame(img(i), cam, cap=cap, top=top, draw=lambda c: (
+                extra and extra(c, 1.0), c.ripple(p[0], p[1], k / n, AMBER), c.cursor(*p))), 2)
+
+    def count(a, b, t=1.0, chip="", chip_a=1.0, flash=0.0):
+        return {"label": "PERMISSIONS", "color": AMBER, "hi": YEL, "a": a, "b": b, "t": t, "chip": chip,
+                "chip_a": chip_a if chip else 0.0, "flash": flash, "chip_w": "+ customer order: create"}
+
+    first = intro(st, emit, img(1), LIST, {
+        "kicker": "DJANGO ADMIN  ·  ROLES", "title": ["Roles are data"],
+        "sub": "Build a role in the admin, permission by permission"}, hold=22, top=pills(-1))
+
+    # ---- 1/3 create a role
+    top = pills(0)
+    cap = {"step": "1/3", "text": "Roles are rows in the database",
+           "sub": "Django admin › Authentication › Roles: four roles today"}
+    rows = fit(hl(1), LIST)
+    for k in range(6):
+        emit(st.frame(img(1), LIST, cap=cap, top=top, draw=lambda c: mark(c, rows, a=(k + 1) / 6)), 2)
+    emit(st.frame(img(1), LIST, cap=cap, top=top, draw=lambda c: mark(c, rows)), 8)
+    cap = {"step": "1/3", "text": ["Click ", ("Add role", YEL)], "sub": cap["sub"]}
+    btn, start = box(1306, 20, 94, 27), (700.0, 330.0)
+    for k in range(1, 9):
+        t = ease(k / 8)
+        x, y = start[0] + (at(1)[0] - start[0]) * t, start[1] + (at(1)[1] - start[1]) * t
+        emit(st.frame(img(1), cam_mix(LIST, ADD, k / 8), cap=cap, top=top, draw=lambda c: (
+            mark(c, rows, a=max(0.0, 1 - 2.5 * t)), c.glow(btn, AMBER, a=t, width=2.5, pad=4, radius=18, blur=6), c.cursor(x, y))), 2)
+    click(1, ADD, at(1), cap, top, extra=lambda c, t: c.glow(btn, AMBER, width=2.5, pad=4, radius=18, blur=6))
+
+    cap = {"step": "1/3", "text": ["A role = ", ("a type", YEL), " + ", ("a set of permissions", YEL)],
+           "sub": "Pick the employee type, then add permissions one by one", "counter": count(0, 0)}
+    for k in range(1, 6):
+        emit(st.frame((img(1), img(2), ease(k / 5)), cam_mix(ADD, PICK, k / 5), cap=cap, top=top), 2)
+    pick = low(hl(3))
+    glide(2, PICK, (960.0, 150.0), pick, 6, cap, top, extra=lambda c, t: mark(c, hl(3), a=t))
+    click(3, PICK, pick, cap, top, extra=lambda c, t: mark(c, hl(3)))
+    emit(st.frame(img(3), PICK, cap=cap, top=top, draw=lambda c: (mark(c, hl(3)), c.cursor(*pick))), 6)
+
+    # the first permission at normal pace: filter, select, move across
+    name = lambda i: steps[i]["caption"]
+    field = box(277, 265, 495, 28)
+    cap = {"step": "1/3", "text": ["Search, select, move across: ", (name(5), YEL)],
+           "sub": "Each permission is one feature + one action", "counter": count(0, 0)}
+    glide(3, PICK, pick, at(4), 4, cap, top, extra=lambda c, t: mark(c, hl(3), a=1 - t))
+    for k in range(4):
+        emit(st.frame(img(4), PICK, cap=cap, top=top, draw=lambda c: (mark(c, field, a=1 - 0.4 * k / 4), c.cursor(*at(4)))), 2)
+    glide(4, PICK, at(4), at(5), 3, cap, top, extra=lambda c, t: mark(c, field, a=0.6 * (1 - t)))
+    click(5, PICK, at(5), cap, top, extra=lambda c, t: mark(c, hl(5)))
+    emit(st.frame(img(5), PICK, cap=cap, top=top, draw=lambda c: (mark(c, hl(5)), c.cursor(*at(5)))), 4)
+    glide(5, PICK, at(5), at(6), 4, cap, top, extra=lambda c, t: mark(c, hl(5), a=1 - 0.5 * t))
+    for k in range(5):
+        cap["counter"] = count(0, 1, t=(k + 1) / 5, chip="+ " + name(5), chip_a=(k + 1) / 5, flash=pulse(k, 5))
+        emit(st.frame(img(6), PICK, cap=cap, top=top, draw=lambda c: (
+            mark(c, fit(hl(6), PICK)), c.ripple(at(6)[0], at(6)[1], k / 5, AMBER), c.cursor(*at(6)))), 2)
+    cap["counter"] = count(0, 1, chip="+ " + name(5))
+    emit(st.frame(img(6), PICK, cap=cap, top=top, draw=lambda c: (mark(c, fit(hl(6), PICK)), c.cursor(*at(6)))), 6)
+
+    # ...the other four, fast-forward: the Chosen list grows
+    cap = {"step": "1/3", "text": "…then four more, the same way",
+           "sub": "Fast-forward: every one is a real click in the admin", "counter": cap["counter"]}
+    for n, i in enumerate((7, 10, 13, 16), start=2):
+        emit(st.frame(img(i), PICK, cap=cap, top=top, draw=lambda c: (mark(c, field, a=0.7), c.cursor(*at(i)))), 4)
+        emit(st.frame(img(i + 1), PICK, cap=cap, top=top,
+                      draw=lambda c: (mark(c, hl(i + 1)), c.cursor(*at(i + 1)))), 4)
+        for k in range(2):
+            cap["counter"] = count(n - 1, n, t=(k + 1) / 2, chip="+ " + name(i + 1), flash=1 - k / 2)
+            emit(st.frame(img(i + 2), PICK, cap=cap, top=top,
+                          draw=lambda c: (mark(c, fit(hl(i + 2), PICK)), c.cursor(*at(i + 2)))), 2)
+    chosen = fit(box(hl(6)["x"], hl(6)["y"], hl(6)["width"], hl(18)["y"] + hl(18)["height"] - hl(6)["y"]), PICK)
+    cap = {"step": "1/3", "text": ["Five permissions chosen: ", ("that is the whole role", YEL)],
+           "sub": "No code was written: the role is only these rows", "counter": count(4, 5, chip="+ " + name(17))}
+    for k in range(6):
+        emit(st.frame(img(18), PICK, cap=cap, top=top, draw=lambda c: (
+            mark(c, chosen, p=3 + 4 * pulse(k, 6)), c.cursor(*at(18)))), 2)
+    emit(st.frame(img(18), PICK, cap=cap, top=top, draw=lambda c: (mark(c, chosen), c.cursor(*at(18)))), 8, poster=True)
+
+    # save -> the roles list, with the new row
+    cap = {"step": "1/3", "text": ["Save the role"], "sub": "One click writes it to the database",
+           "counter": cap["counter"]}
+    save = low(hl(19))
+    glide(19, PICK, at(18), save, 6, cap, top,
+          extra=lambda c, t: (mark(c, chosen, a=1 - t), mark(c, hl(19), a=t)))
+    click(19, PICK, save, cap, top, extra=lambda c, t: mark(c, hl(19)))
+    cap = {"step": "1/3", "text": [("Saved. ", MINT), "A new role with 5 permissions"],
+           "sub": "Roles are listed by their type: the new row is the one with 5"}
+    row = fit(hl(20), TOP)
+    new_row = lambda c, a=1.0, p=3.0: (
+        mark(c, row, a=a, p=p), c.tag("new", row["x"] + row["width"] - 8, row["y"] + row["height"] / 2, AMBER,
+                                      anchor="rm", size=13.5, a=a))
+    for k in range(1, 6):
+        emit(st.frame((img(19), img(20), ease(k / 5)), cam_mix(PICK, TOP, k / 5), cap=cap, top=top,
+                      draw=lambda c: new_row(c, a=k / 5)), 2)
+    for k in range(6):
+        emit(st.frame(img(20), TOP, cap=cap, top=top, draw=lambda c: new_row(c, p=3 + 4 * pulse(k, 6))), 2)
+    emit(st.frame(img(20), TOP, cap=cap, top=top, draw=new_row), 16)
+
+    # ---- 2/3 change a live role
+    top = pills(1)
+    grant = "+ " + name(23)
+    cap = {"step": "2/3", "text": ["Now change a live role: open ", ("Cook", YEL)],
+           "sub": "19 permissions today, and no access to the menu", "counter": count(19, 19)}
+    kind = box(hl(3)["x"], hl(3)["y"] + hl(22)["y"] - hl(4)["y"], hl(3)["width"], hl(3)["height"])   # the type select
+    field2 = box(field["x"], field["y"] + hl(22)["y"] - hl(4)["y"], field["width"], field["height"])
+    for k in range(1, 6):
+        emit(st.frame((img(20), img(21), ease(k / 5)), cam_mix(TOP, PICK2, k / 5), cap=cap, top=top,
+                      draw=lambda c: mark(c, kind, a=k / 5)), 2)
+    emit(st.frame(img(21), PICK2, cap=cap, top=top, draw=lambda c: mark(c, kind)), 8)
+    cap = {"step": "2/3", "text": ["Grant ", (name(23), YEL), ": search, select, move across"],
+           "sub": "It leaves Available and joins the Cook's Chosen permissions", "counter": count(19, 19)}
+    glide(21, PICK2, (960.0, 250.0), at(22), 4, cap, top, extra=lambda c, t: mark(c, kind, a=1 - t))
+    for k in range(4):
+        emit(st.frame(img(22), PICK2, cap=cap, top=top, draw=lambda c: (mark(c, field2, a=1 - 0.4 * k / 4), c.cursor(*at(22)))), 2)
+    glide(22, PICK2, at(22), at(23), 3, cap, top, extra=lambda c, t: mark(c, field2, a=0.6 * (1 - t)))
+    click(23, PICK2, at(23), cap, top, extra=lambda c, t: mark(c, hl(23)))
+    emit(st.frame(img(23), PICK2, cap=cap, top=top, draw=lambda c: (mark(c, hl(23)), c.cursor(*at(23)))), 4)
+    glide(23, PICK2, at(23), at(24), 4, cap, top, extra=lambda c, t: mark(c, hl(23), a=1 - 0.5 * t))
+    for k in range(5):
+        cap["counter"] = count(19, 20, t=(k + 1) / 5, chip=grant, chip_a=(k + 1) / 5, flash=pulse(k, 5))
+        emit(st.frame(img(24), PICK2, cap=cap, top=top, draw=lambda c: (
+            c.ripple(at(24)[0], at(24)[1], k / 5, AMBER), c.cursor(*at(24)))), 2)
+    cap["counter"] = count(19, 20, chip=grant)
+    emit(st.frame(img(24), PICK2, cap=cap, top=top, draw=lambda c: c.cursor(*at(24))), 8)
+    cap = {"step": "2/3", "text": [("Saved: ", MINT), "no deploy, no restart"],
+           "sub": "Cook now has 20 permissions: the change is a row, not a release", "counter": cap["counter"]}
+    row = fit(hl(25), TOP)
+    for k in range(1, 6):
+        emit(st.frame((img(24), img(25), ease(k / 5)), cam_mix(PICK2, TOP, k / 5), cap=cap, top=top,
+                      draw=lambda c: mark(c, row, a=k / 5)), 2)
+    for k in range(6):
+        emit(st.frame(img(25), TOP, cap=cap, top=top, draw=lambda c: mark(c, row, p=3 + 4 * pulse(k, 6))), 2)
+    emit(st.frame(img(25), TOP, cap=cap, top=top, draw=lambda c: mark(c, row)), 16)
+
+    # ---- 3/3 the Cook's app, before and after (the AI tool list follows: 26 -> 27)
+    top, order = pills(2), hl(26)
+    tools = lambda t=0.0, chip_a=0.0, flash=0.0: {"a": AI_TOOLS["cook"], "b": AI_TOOLS["cook"] + 1, "t": t,
+                                                  "chip": "+ list_menu", "chip_a": chip_a, "flash": flash}
+    cap = {"step": "3/3", "text": ["The ", ("Cook", YEL), "'s app before: no Order section"],
+           "sub": "The sidebar is built from the role's permissions", "counter": tools()}
+    gap = box(order["x"] + 8, order["y"] + 4, order["width"] - 16, order["height"] - 8)
+    none = lambda c, a=1.0: (
+        c.glow(gap, GREY, a=a, width=2.5, radius=10, blur=5),
+        c.tag("no Order section", gap["x"] + gap["width"] / 2, order["y"] + order["height"] / 2, (51, 65, 85),
+              fg=WHITE, anchor="mm", a=min(1.0, a * 2)))
+    for k in range(1, 6):
+        emit(st.frame((img(25), img(0), ease(k / 5)), cam_mix(TOP, SIDE, k / 5), cap=cap, top=top,
+                      draw=lambda c: none(c, a=0.5 * k / 5)), 2)
+    for k in range(4):
+        emit(st.frame(img(0), SIDE, cap=cap, top=top, draw=lambda c: none(c, a=0.4 + 0.6 * pulse(k, 4))), 2)
+    emit(st.frame(img(0), SIDE, cap=cap, top=top, draw=lambda c: none(c, a=0.4)), 10)
+
+    cap = {"step": "3/3", "text": ["The Cook signs in again: ", ("Order › Menu", YEL), " is there"],
+           "sub": "The AI follows too: the Cook's MCP tools gain list_menu", "counter": tools()}
+    new = lambda c, a=1.0, fill=0.0, p=5.0: (
+        c.glow(order, AMBER, a=a, width=3.5, pad=p, radius=12, blur=10, fill_a=fill),
+        c.tag("new", 206, order["y"] + 24, AMBER, anchor="rm", size=13.5, a=a))
+    for k in range(1, 6):
+        emit(st.frame((img(0), img(26), ease(k / 6)), SIDE, cap=cap, top=top,
+                      draw=lambda c: new(c, a=k / 6, fill=0.10 * k / 6)), 2)
+    for k in range(14):
+        ph = pulse(k % 7, 7)
+        cap["counter"] = tools(t=min(1, k / 7), chip_a=min(1, max(0, (k - 6) / 5)), flash=max(0, 1 - abs(k - 7) / 6))
+        emit(st.frame(img(26), SIDE, cap=cap, top=top,
+                      draw=lambda c: new(c, fill=0.16 * (1 - ph) if k < 7 else 0.0, p=5 + 6 * ph)), 2)
+    cap["counter"] = tools(t=1, chip_a=1)
+    emit(st.frame(img(26), SIDE, cap=cap, top=top, draw=lambda c: new(c)), 14)
+
+    cap = {"step": "3/3", "text": "…and the live menu opens",
+           "sub": "One permission row: the web app, the API and the AI all follow", "counter": tools(t=1, chip_a=1)}
+    for k in range(1, 9):
+        emit(st.frame((img(26), img(27), ease(min(1, k / 5))), cam_mix(SIDE, MENU, k / 8), cap=cap, top=top,
+                      draw=lambda c: c.glow(order, AMBER, a=1 - 0.4 * k / 8, width=3, radius=12)), 2)
+    emit(st.frame(img(27), MENU, cap=cap, top=top, draw=lambda c: c.glow(order, AMBER, a=0.6, width=3, radius=12)), 18)
+    outro(st, emit, img(27), MENU, {
+        "kicker": "ROLES ARE DATA", "title": ["As many roles as your org needs.", "Any permissions."], "size": 38,
+        "sub": "enforced by", "chips": ["the API", "the web app", "the AI"]}, first, hold=34, top=pills(-1))
+    return emit.finish()
+
+
+VIDEOS = {"dnd": video_dnd, "rbac": video_rbac, "schedule": video_schedule, "roles": video_roles}
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]

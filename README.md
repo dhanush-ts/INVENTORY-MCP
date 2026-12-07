@@ -53,6 +53,11 @@ restaurant is a tenant, and every branch has its own stock, staff and machines.
   <br><sub><b>Dynamic RBAC</b>, drawn from the real permission data: unlimited roles, any permissions. Every square is one database row; switch it and the API, the sidebar and the AI's tools change together, with no deploy.</sub>
 </p>
 
+<p align="center">
+  <img src="docs/images/video-roles-admin.webp" alt="Creating a role in the admin and adding permissions one by one; the Cook's app gains a Menu section and the AI gains a tool" width="88%">
+  <br><sub><b>Roles are data:</b> build a role permission by permission, or change a live one. Saved: no deploy, no restart, and the Cook's app and AI tools update.</sub>
+</p>
+
 ## Architecture
 
 <p align="center">

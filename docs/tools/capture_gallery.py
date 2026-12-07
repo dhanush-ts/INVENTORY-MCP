@@ -1,6 +1,6 @@
 ﻿"""Raw screenshots for the README gallery (read-only: never changes data).
 
-Needs the demo stack running (API :8766, web :5180). Run from anywhere:
+Needs the demo stack running (API :8776, web :5180). Run from anywhere:
 
     py -3.11 docs/tools/capture_gallery.py            # everything
     py -3.11 docs/tools/capture_gallery.py --only owner-sales-prediction mcp-sign-in
@@ -186,7 +186,7 @@ def capture_mcp(p, wanted):
     if wanted and not any(w.startswith("mcp-") for w in wanted):
         return
     env = dict(os.environ,
-               STOCKPILOT_MCP_BACKEND_URL="http://127.0.0.1:8766",
+               STOCKPILOT_MCP_BACKEND_URL="http://127.0.0.1:8776",
                STOCKPILOT_MCP_PORT=str(MCP_PORT),
                STOCKPILOT_MCP_PUBLIC_URL=MCP_URL,
                STOCKPILOT_MCP_DB_PATH=str(ROOT / "build/gallery/mcp.sqlite3"))

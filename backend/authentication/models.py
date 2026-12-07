@@ -9,7 +9,7 @@ class Permission(models.Model):
         unique_together = ('functionality', 'type')
 
     def __str__(self):
-        return f"{self.get_functionality_display()} - {self.get_type_display()}"
+        return f"{self.get_functionality_display().replace('_', ' ')}: {self.get_type_display()}"
 
 
 class Role(models.Model):

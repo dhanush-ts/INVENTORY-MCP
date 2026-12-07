@@ -1,7 +1,7 @@
 """Record the Stages board's drag-and-drop as frames + metadata (for make_dnd_anim.py).
 
 Drives a REAL drag in Edge against the demo stack:
-  backend : DEMO_DATA=1 EXTRA_CORS_ORIGINS=http://127.0.0.1:5180 python devtools/run_test_backend.py 8766
+  backend : DEMO_DATA=1 EXTRA_CORS_ORIGINS=http://127.0.0.1:5180 python devtools/run_test_backend.py 8776
   frontend: npx vite --mode demo --port 5180 --host 127.0.0.1
 
     py -3.11 docs/tools/capture_dnd.py  build/dnd
@@ -22,7 +22,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 WEB = "http://127.0.0.1:5180"
-API = "http://127.0.0.1:8766/api/"
+API = "http://127.0.0.1:8776/api/"
 ROOT = Path(__file__).resolve().parents[2]
 ACC = json.loads((ROOT / "backend/devtools/.demo_accounts.json").read_text())
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "build/dnd")

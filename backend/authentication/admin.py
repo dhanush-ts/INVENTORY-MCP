@@ -5,4 +5,13 @@ from .models import *
 class PermissionAdmin(admin.ModelAdmin):
     ordering = ['functionality', 'type']
 
-admin.site.register(Role)
+
+@admin.register(Role)
+class RoleAdmin(admin.ModelAdmin):
+    # two-pane, searchable picker: roles are composed from permissions here, live
+    filter_horizontal = ['permissions']
+    list_display = ['__str__', 'permission_count']
+
+    @admin.display(description='permissions')
+    def permission_count(self, role):
+        return role.permissions.count()

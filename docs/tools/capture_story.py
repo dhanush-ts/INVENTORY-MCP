@@ -19,7 +19,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-WEB, API = "http://127.0.0.1:5180", "http://127.0.0.1:8766/api/"
+WEB, API = "http://127.0.0.1:5180", "http://127.0.0.1:8776/api/"
 ROOT = Path(__file__).resolve().parents[2]
 ACC = json.loads((ROOT / "backend/devtools/.demo_accounts.json").read_text())
 HARNESS = json.loads((ROOT / "backend/devtools/.test_backend.json").read_text())
