@@ -49,8 +49,8 @@ restaurant is a tenant, and every branch has its own stock, staff and machines.
 | <img src="docs/images/video-drag-and-drop.webp" alt="Dragging stock boxes between stages; the API refuses a FIFO violation"> | <img src="docs/images/video-auto-schedule.webp" alt="One click builds a fully staffed roster with estimated pay"> |
 
 <p align="center">
-  <img src="docs/images/video-dynamic-rbac.webp" alt="Five roles see five different apps; granting a permission updates the menu and the AI's tools" width="88%">
-  <br><sub><b>Dynamic RBAC:</b> one app, five roles. Grant the Cook <code>menu: read</code>, and the web app gains a Menu section while the AI gains a <code>list_menu</code> tool.</sub>
+  <img src="docs/images/rbac-matrix.svg" alt="Permission matrix: five roles by 25 features, each cell showing create, read, update and delete, with pages and AI tools per role" width="100%">
+  <br><sub><b>Dynamic RBAC</b>, drawn from the real permission data. Every square is one database row: switch any of the 100 per role on or off and the API, the sidebar and the AI's tools change together, with no deploy.</sub>
 </p>
 
 ## Architecture
